@@ -594,7 +594,7 @@ def bordered_records(data):
 def above_records(data):
     """The found matrices of orders above the range of the board, which have no stored file."""
     stored = orders.validate_matrices(orders.load_matrices(), data, Bibliography())
-    found = {order: x for order, x in stored.items() if orders.beyond_range(data, order)}
+    found = {order: x for order, x in stored.items() if orders.beyond_range(data, order) and x["origin"] == "found"}
     assert sorted(found) == sorted([*BORDERED, 3352, 5392]) and found[5392]["array"] == "bordered8"
     return found
 
@@ -1990,3 +1990,69 @@ def test_pages_credit_earlier_uses_of_the_method(board, data, pages):
     assert "the choice of rows whose autocorrelations lie near their mean" in found[856]["credits"]
     # Other shapes of tie have no earlier work named.
     assert skew.tie_source({"tie": {"chains": [[1, 2, 3, 4]]}}) is None and skew.tie_source({}) is None
+
+
+def test_amicable_pairs_of_the_paley_fields():
+    """The pair of order q + 1 passes its exact check for prime and prime-power q; a bad field is refused."""
+    import numpy as np
+
+    import skew
+
+    for field in ({"p": 3, "modulus": [0, 1]}, {"p": 7, "modulus": [0, 1]}, {"p": 3, "modulus": [1, 2, 0, 1]}):
+        m, n = skew.amicable_pair(field)
+        skew.check_amicable(m, n)
+        a, b = (np.array([[1 if c == "+" else -1 for c in line] for line in x]) for x in (m, n))
+        order = len(m)
+        assert np.array_equal(a + a.T, 2 * np.eye(order, dtype=int)) and np.array_equal(b, b.T)
+        assert np.array_equal(b @ b.T, order * np.eye(order, dtype=int)) and np.array_equal(a @ b.T, b @ a.T)
+    for field, words in (
+        ({"p": 5, "modulus": [0, 1]}, "not congruent to 3 modulo 4"),
+        ({"p": 9, "modulus": [0, 1]}, "is not a prime"),
+        ({"p": 3, "modulus": [2, 1, 0, 1]}, "not irreducible"),
+        ({"p": 3, "modulus": [1, 2, 0, 2]}, "not a monic polynomial"),
+    ):
+        with pytest.raises(ValueError, match=words):
+            skew.amicable_pair(field)
+    # The block R + RS that the source prints in place of US - U does not give a Hadamard matrix.
+    m, n = skew.amicable_pair({"p": 7, "modulus": [0, 1]})
+    # In the integers modulo 7, U has its ones at b = -a, where US - U is -1 and R + RS is 1.
+    printed = [n[0]] + [
+        "".join("+" if j == 1 + (-a % 7) else c for j, c in enumerate(line)) for a, line in enumerate(n[1:])
+    ]
+    assert all(line[1 + (-a % 7)] == "-" for a, line in enumerate(n[1:]))
+    with pytest.raises(ValueError, match="do not give N N"):
+        skew.check_amicable(m, printed)
+
+
+def test_product_is_the_kronecker_identity_and_is_checked():
+    """K = I ⊗ M + T ⊗ N from a skew-Hadamard matrix of order 8 and the pair of order 12, 28 or 4."""
+    import hashlib
+
+    import numpy as np
+
+    import skew
+
+    outer_m, _ = skew.amicable_pair({"p": 7, "modulus": [0, 1]})
+    outer = "".join(line + "\n" for line in outer_m)
+    for p, modulus in ((11, [0, 1]), (3, [1, 2, 0, 1]), (3, [0, 1])):
+        q = p ** (len(modulus) - 1)
+        record = {
+            "order": 8 * (q + 1),
+            "parameters": {"from_order": 8, "amicable_order": q + 1, "q": q},
+            "field": {"p": p, "modulus": modulus},
+        }
+        m, n = skew.product_factors(record, outer)
+        text = skew.product_text(outer, m, n)
+        assert skew.check_skew_text(text) == 8 * (q + 1)
+        h, a, b = (np.array([[1 if c == "+" else -1 for c in line] for line in x]) for x in (outer_m, m, n))
+        k = np.kron(np.eye(8, dtype=int), a) + np.kron(h - np.eye(8, dtype=int), b)
+        assert skew.matrix_text(k.tolist()) == text and len(hashlib.sha256(text.encode()).hexdigest()) == 64
+    for change, words in (
+        ({"order": 8 * 13}, "do not agree"),
+        ({"parameters": {"from_order": 12, "amicable_order": 12, "q": 11}}, "do not agree"),
+        ({"field": {"p": 7, "modulus": [0, 1]}}, "do not agree"),
+    ):
+        with pytest.raises(ValueError, match=words):
+            skew.product_factors(record | change, outer)
+    with pytest.raises(ValueError, match="outer factor is not a skew-Hadamard matrix"):
+        skew.product_factors(record, outer.replace("+", "-", 1))

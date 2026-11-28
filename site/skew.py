@@ -19,7 +19,7 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from orders import STATES, esc, listing, marks
+from orders import STATES, esc, listing, marks, order_href
 
 if TYPE_CHECKING:
     from orders import OrderStates
@@ -479,8 +479,156 @@ def found_rows(record: JSONObject) -> list[list[int]]:
     return rows
 
 
+def field_tables(field: JSONObject) -> tuple[int, list[list[int]], list[int], list[int]]:
+    """The order q, the subtraction table, the negatives and the quadratic character of the field of a product.
+
+    The field is GF(p^k) as the polynomials over the integers modulo the
+    prime p of degree below k, taken modulo the monic modulus of degree k that
+    the record gives by its coefficients, the constant first. Element i is the
+    polynomial whose coefficient of x^j is digit j of i in base p. With q = p^k,
+    difference[a][b] is the number of a - b, negative[a] that of -a, and
+    character[a] is 0 at 0, 1 at a nonzero square and -1 elsewhere. Raises
+    ValueError unless p is a prime, the modulus is monic and irreducible, and
+    q is congruent to 3 modulo 4.
+    """
+    p, modulus = field["p"], field["modulus"]
+    k = len(modulus) - 1
+    if p < 2 or any(p % d == 0 for d in range(2, math.isqrt(p) + 1)):
+        raise ValueError(f"the field of characteristic {p}: {p} is not a prime")
+    if k < 1 or modulus[-1] != 1 or any(not 0 <= c < p for c in modulus):
+        raise ValueError(f"the modulus {modulus} is not a monic polynomial of positive degree modulo {p}")
+    q = p**k
+    if q % 4 != 3:
+        raise ValueError(f"the field order {q} is not congruent to 3 modulo 4")
+
+    def digits(i: int, length: int) -> list[int]:
+        return [i // p**j % p for j in range(length)]
+
+    def remainder(poly: list[int], divisor: list[int]) -> list[int]:
+        """The remainder of poly on division by the monic divisor, with len(divisor) - 1 coefficients."""
+        poly, d = poly[:], len(divisor) - 1
+        for top in range(len(poly) - 1, d - 1, -1):
+            c = poly[top]
+            if c:
+                for j in range(d + 1):
+                    poly[top - d + j] = (poly[top - d + j] - c * divisor[j]) % p
+        return poly[:d]
+
+    # The modulus is irreducible when no monic polynomial of degree 1 to k // 2 divides it.
+    for degree in range(1, k // 2 + 1):
+        for low in range(p**degree):
+            if not any(remainder(modulus, [*digits(low, degree), 1])):
+                raise ValueError(f"the modulus {modulus} is not irreducible modulo {p}")
+
+    def number(poly: list[int]) -> int:
+        return sum(c * p**j for j, c in enumerate(poly))
+
+    elements = [digits(i, k) for i in range(q)]
+    difference = [[number([(x - y) % p for x, y in zip(a, b, strict=True)]) for b in elements] for a in elements]
+    negative = [difference[0][a] for a in range(q)]
+
+    def product(a: list[int], b: list[int]) -> int:
+        poly = [0] * (2 * k - 1)
+        for i, x in enumerate(a):
+            for j, y in enumerate(b):
+                poly[i + j] = (poly[i + j] + x * y) % p
+        return number(remainder(poly, modulus))
+
+    squares = {product(a, a) for a in elements[1:]}
+    if len(squares) != (q - 1) // 2:
+        raise ValueError(f"the modulus {modulus} does not give a field of {q} elements")
+    character = [0] + [1 if a in squares else -1 for a in range(1, q)]
+    return q, difference, negative, character
+
+
+def amicable_pair(field: JSONObject) -> tuple[list[str], list[str]]:
+    """The amicable Hadamard matrices M and N of order q + 1 from the field of a product, as lines of + and -.
+
+    With chi the quadratic character, S has the entry chi(a - b) in row a and
+    column b, and U the entry 1 where a + b = 0 and 0 elsewhere. Then
+    M = [[1, e], [-e^T, I + S]] and N = [[1, e], [e^T, US - U]], with e the
+    row of q ones; US has the entry chi(-a - b). This is the pair (1) of
+    wallis1970configurations, whose R is U in a numbering of the field with
+    a_(q-i) = -a_i; the source prints R + RS for the block US - U, and with that
+    block N is not a Hadamard matrix.
+    """
+    q, difference, negative, character = field_tables(field)
+    sign = {1: "+", -1: "-"}
+    m = ["+" * (q + 1)] + ["-" + "".join(sign[character[difference[a][b]] or 1] for b in range(q)) for a in range(q)]
+    n = ["+" * (q + 1)] + [
+        "+" + "".join(sign[-1 if b == negative[a] else character[difference[negative[a]][b]]] for b in range(q))
+        for a in range(q)
+    ]
+    return m, n
+
+
+def check_amicable(m: Sequence[str], n: Sequence[str]) -> None:
+    """Raise ValueError unless M is skew-Hadamard, N is a symmetric Hadamard matrix and M N^T = N M^T, exactly."""
+    order = len(m)
+    check_skew_text("".join(line + "\n" for line in m))
+    if len(n) != order or any(len(line) != order or line.strip("+-") for line in n):
+        raise ValueError("N is not a square matrix with entries 1 and -1 of the order of M")
+    if any(n[i][j] != n[j][i] for i in range(order) for j in range(i)):
+        raise ValueError("N is not symmetric")
+    a = [[1 if c == "+" else -1 for c in line] for line in m]
+    b = [[1 if c == "+" else -1 for c in line] for line in n]
+    for i in range(order):
+        for j in range(order):
+            nn = sum(x * y for x, y in zip(b[i], b[j], strict=True))
+            if nn != (order if i == j else 0):
+                raise ValueError(f"rows {i} and {j} of N do not give N N^T = {order}I")
+            if sum(x * y for x, y in zip(a[i], b[j], strict=True)) != sum(
+                x * y for x, y in zip(b[i], a[j], strict=True)
+            ):
+                raise ValueError(f"M N^T and N M^T differ in row {i} and column {j}")
+
+
+def product_factors(record: JSONObject, outer: str) -> tuple[list[str], list[str]]:
+    """The amicable pair of a product, after the exact check of both factors and of what the record says.
+
+    The outer factor is the text of a skew-Hadamard matrix H of order h, the
+    from_order of the parameters. The field of the record gives the amicable
+    pair M, N of order q + 1, the amicable_order of the parameters, with q the
+    q of the parameters, and the order of the record is h(q + 1). Raises
+    ValueError unless H passes the exact skew-Hadamard check, M and N pass
+    check_amicable, and the orders agree.
+    """
+    name, p = label(record), record["parameters"]
+    try:
+        h = check_skew_text(outer)
+    except ValueError as error:
+        raise ValueError(f"{name}: the outer factor is not a skew-Hadamard matrix: {error}") from error
+    m, n = amicable_pair(record["field"])
+    q = len(m) - 1
+    if (h, q, q + 1, h * (q + 1)) != (p["from_order"], p["q"], p["amicable_order"], record["order"]):
+        raise ValueError(f"{name}: the orders of the factors do not agree with the record")
+    try:
+        check_amicable(m, n)
+    except ValueError as error:
+        raise ValueError(f"{name}: the amicable pair fails its check: {error}") from error
+    return m, n
+
+
+def product_text(outer: str, m: Sequence[str], n: Sequence[str]) -> str:
+    """The matrix K = I ⊗ M + T ⊗ N as a matrix file, with H = I + T the outer factor given as text.
+
+    Band a of K holds, in block column b, M where b = a, N where H has 1 in
+    position (a, b) and -N where H has -1 there.
+    """
+    rows = outer.split("\n")[:-1]
+    negated = [line.translate(SWAP) for line in n]
+    out = []
+    for a, row in enumerate(rows):
+        for i in range(len(m)):
+            pieces = [n[i], negated[i]]
+            out.append("".join(m[i] if b == a else pieces[c == "-"] for b, c in enumerate(row)) + "\n")
+    return "".join(out)
+
+
 def found_text(record: JSONObject) -> str:
     """The matrix file of a stored matrix of origin found, rebuilt from the rows of its record."""
+    if record["origin"] != "found":
+        raise ValueError(f"{label(record)}: only a matrix of origin found is rebuilt from rows")
     if record["array"] == "bordered":
         return bordered_text(bordered_rows(record), record["group"])
     if record["array"] == "bordered8":
@@ -717,6 +865,8 @@ def stored_keys(record: JSONObject, bib: Bibliography) -> set[str]:
             keys.add(key)
     if record.get("array") == "bordered8":
         keys.update(BORDERED8_SOURCES_READ)
+    if record["origin"] == "product" and "entry" in record:
+        keys.add(ARRAY_SOURCE)
     if "software" in record:
         keys.add(record["software"])
     return keys
@@ -733,13 +883,20 @@ def origin_sentence(record: JSONObject, bib: Bibliography, prefix: str) -> str:
             f"The file comes from {bib.mark(record['software'], prefix)}: {esc(record['generated'])}. "
             "The source is a software repository, not peer reviewed."
         )
-    if record["origin"] == "found":
+    if record["origin"] in ("found", "product"):
         people = ", ".join(
             f'<a href="https://github.com/{esc(person["github"])}">{esc(person["name"])}</a>'
             if person.get("github")
             else esc(person["name"])
             for person in record["contributors"]
         )
+        if record["origin"] == "product":
+            p = record["parameters"]
+            return (
+                f"The matrix was built on {esc(record['date'])} by {people} from a skew-Hadamard matrix of order "
+                f"{p['from_order']} and a pair of amicable Hadamard matrices of order {p['amicable_order']}. It is not "
+                "a board entry, and the order is above the board's range."
+            )
         if record["array"] == "bordered":
             what = (
                 f"four rows on a group of order {math.prod(record['group'])} placed in a bordered array, not a "
@@ -1055,6 +1212,89 @@ def bordered8_details(record: JSONObject, bib: Bibliography, prefix: str) -> str
     )
 
 
+def factor_file_name(order: int, factor: str) -> str:
+    """The file of one factor of a product, H, M or N, as the site offers it."""
+    return f"matrices/skew-{order}-{factor.lower()}.txt"
+
+
+def field_words(field: JSONObject) -> str:
+    """The field of a product and the numbering of its elements, as one sentence."""
+    p, modulus = field["p"], field["modulus"]
+    k = len(modulus) - 1
+    if k == 1:
+        return f"Let F be the field of the integers modulo {p}, with its elements in the order 0, 1, …, {p - 1}."
+
+    def power(j: int) -> str:
+        return "" if j == 0 else "x" if j == 1 else f"x<sup>{j}</sup>"
+
+    terms = [(c, j) for j, c in enumerate(modulus) if c]
+    poly = " + ".join(f"{'' if c == 1 and j else c}{power(j)}" for c, j in reversed(terms))
+    general = " + ".join(f"c<sub>{j}</sub>{power(j)}" for j in range(k))
+    number = " + ".join(f"{p**j if j else ''}c<sub>{j}</sub>" for j in range(k))
+    return (
+        f"Let F be the field of {p**k} elements: the polynomials of degree below {k} with coefficients in the "
+        f"integers modulo {p}, added and multiplied modulo {poly}, which is irreducible. The element numbered i, "
+        f"for i = 0, …, {p**k - 1}, is {general} with i = {number} and each c<sub>j</sub> among 0, …, {p - 1}."
+    )
+
+
+def product_details(record: JSONObject, bib: Bibliography, prefix: str) -> str:
+    """The factors, the product, the proof and the checks of a stored matrix of origin product.
+
+    The record's first three sources are the source of the construction, the
+    source its list of orders credits, and the source of the name amicable.
+    """
+    p, order = record["parameters"], record["order"]
+    h, q = p["from_order"], p["q"]
+    theorem, earlier, name = (bib.mark(key, prefix) for key in record["sources"][:3])
+    t = "<sup>T</sup>"
+    if "entry" in record:
+        ident = esc(record["entry"])
+        outer = (
+            f"H is the Goethals–Seidel array {bib.mark(ARRAY_SOURCE, prefix)} of the board entry "
+            f'<a href="{prefix}entries/{ident}.html">{ident}</a>, with its skew block placed first'
+        )
+    else:
+        href = f"{prefix}{order_href(h // 4, NAME)}"
+        outer = f'H is the stored matrix of order {h}, described on <a href="{href}">its page</a>'
+    if rebuilt_in_build(order):
+        rebuilt = "It then rebuilds K, compares the sha256 and checks the two defining conditions exactly."
+    else:
+        rebuilt = (
+            "It does not rebuild K: that K is a skew-Hadamard matrix follows from these checks by the identities "
+            "above. A test of the repository that is not part of every build rebuilds K, compares the sha256 and "
+            "checks the two defining conditions exactly."
+        )
+    megabytes = round(order * (order + 1) / 1e6, 1)
+    return (
+        f"<p>Let H be a skew-Hadamard matrix of order h = {h}, and write H = I + T, so that T{t} = −T and "
+        f"TT{t} = (h − 1)I. {outer}.</p>"
+        f"<p>{field_words(record['field'])} Write χ for the quadratic character of F: χ(0) = 0, χ(a) = 1 when a is "
+        f"a nonzero square and χ(a) = −1 otherwise. Since {q} is congruent to 3 modulo 4, χ(−a) = −χ(a). With the "
+        f"elements of F in this order, let S be the matrix of order {q} with the entry χ(a − b) in row a and column "
+        "b, and U the matrix with the entry 1 where a + b = 0 and 0 elsewhere. Let e be the row of "
+        f"{q} ones. The matrices M and N of order m = {q + 1} are</p>"
+        '<div class="rows-text"><pre>M =   1     e        N =   1     e\n'
+        "     −eᵀ   I + S          eᵀ   US − U</pre></div>"
+        f"<p>M is a skew-Hadamard matrix, N is a symmetric Hadamard matrix, and MN{t} = NM{t}: M and N are amicable "
+        f"Hadamard matrices, as {name} names such a pair. They are the pair (1) of {theorem}, whose matrix R is U "
+        "when the elements are numbered with a<sub>0</sub> = 0 and a<sub>q−i</sub> = −a<sub>i</sub>. The source "
+        "prints the lower right block of N as R + RS; with that block the first row of N has inner product 2 with "
+        "each other row, and the block US − U makes N a Hadamard matrix.</p>"
+        f"<p>The matrix of order {order} = {h} × {q + 1} is K = I ⊗ M + T ⊗ N, with I the identity of order {h} "
+        "and ⊗ the Kronecker product: the block of K in block row a and block column b is M when a = b and the "
+        f"entry of T in position (a, b) times N otherwise. {theorem} states that K is a skew-Hadamard matrix, and "
+        "lists the orders h(p<sup>r</sup> + 1), with h the order of a skew-Hadamard matrix and p<sup>r</sup> a "
+        f"prime power congruent to 3 modulo 4, among the known skew-Hadamard orders, from {earlier}. Since "
+        f"N{t} = N, K + K{t} = I ⊗ (M + M{t}) + (T + T{t}) ⊗ N = 2I. Since MN{t} = NM{t}, "
+        f"KK{t} = I ⊗ MM{t} + T ⊗ NM{t} + T{t} ⊗ MN{t} + TT{t} ⊗ NN{t} = I ⊗ mI + (T + T{t}) ⊗ MN{t} + "
+        f"(h − 1)I ⊗ mI = {order}I.</p>"
+        f"<p>The repository holds the parameters of this record and the sha256 of the matrix file, not the file, "
+        f"which is {megabytes} MB of text. The build checks the three factors exactly: HH{t} = {h}I and "
+        f"H + H{t} = 2I, MM{t} = NN{t} = {q + 1}I, M + M{t} = 2I, N = N{t} and MN{t} = NM{t}. {rebuilt}</p>"
+    )
+
+
 def matrix_block(
     data: JSONObject,
     order: int,
@@ -1080,7 +1320,16 @@ def matrix_block(
     else:
         parts.append("</p>")
     download = f'<p><a href="{prefix}{file_name(order)}" download>Download the matrix</a>: one row per line, + for 1 and - for −1. {CHECKED}</p>'  # noqa: E501
-    if state not in ("open", "board") and not has_download(order):
+    if state not in ("open", "board") and stored.get(order, {}).get("origin") == "product" and not has_download(order):
+        megabytes = round(order * (order + 1) / 1e6, 1)
+        files = ", ".join(f'<a href="{prefix}{factor_file_name(order, x)}" download>{x}</a>' for x in "HMN")
+        download = (
+            f"<p>The matrix file would be {megabytes} MB of text, so the site does not offer it. Download the "
+            f"factors {files}: one row per line, + for 1 and - for −1. The factors and the definitions on this page "
+            "determine the matrix, and the build script of the repository rebuilds it from them as lines of + and "
+            f"-, one line for each row of the matrix. The sha256 of that text is {esc(stored[order]['sha256'])}.</p>"
+        )
+    elif state not in ("open", "board") and not has_download(order):
         megabytes = round(order * (order + 1) / 1e6, 1)
         if rebuilt_in_build(order):
             how = (
@@ -1124,6 +1373,8 @@ def matrix_block(
         )
         if record["origin"] == "found":
             parts.append(found_details(record, bib, prefix))
+        elif record["origin"] == "product":
+            parts.append(product_details(record, bib, prefix))
         if "note" in record:
             parts.append(f"<p>{bib.cite(record['note'], prefix)}</p>")
         parts.append(download)

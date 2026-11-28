@@ -101,7 +101,7 @@ def test_found_matrix_is_listed_among_the_existence_results(board):
     found = [x for x in module.existence_results(stats, r) if x["kind"] == "matrix"]
     assert [x["text"] for x in found] == [
         f"A skew-Hadamard matrix of order {order}."
-        for order in sorted(o for o, x in module.STORED.items() if x["origin"] == "found")
+        for order in sorted(o for o, x in module.STORED.items() if x["origin"] in ("found", "product"))
     ]
     listed = [x["href"] for x in found]
     assert listed[:14] == [

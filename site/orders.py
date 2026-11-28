@@ -49,11 +49,17 @@ CELL_TRACKS = {"hadamard": "general", "skew-hadamard": "skew-sds"}
 BOARD_MAX_N = 300
 # The tracks with a cell at even n, where no row is skew (verify.common.EVEN_TRACKS).
 EVEN_TRACKS = ("williamson", "general")
-ORIGINS = ("sagemath", "repository", "board", "found")
+ORIGINS = ("sagemath", "repository", "board", "found", "product")
 # What a stored matrix of origin found records besides the fields of every stored matrix,
 # and what each array it can name adds.
 FOUND_FIELDS = ("date", "contributors", "array", "rows", "multiplier", "row_sums", "search", "checked")
 ARRAY_FIELDS = {"williamson8": ("block_signs",), "bordered": ("group",), "bordered8": ("derivation",)}
+# What a stored matrix of origin product records besides the fields of every stored matrix, the keys
+# of its parameters, and its first three sources: the source of the construction, the source its list
+# of orders credits for those orders, and the source of the name amicable Hadamard matrices.
+PRODUCT_FIELDS = ("date", "contributors", "field")
+PRODUCT_PARAMETERS = ("from_order", "amicable_order", "q")
+PRODUCT_SOURCES = ("wallis1970configurations", "williamson1944hadamard", "wallis1971amicable")
 
 
 def has_cell(n: int, track: str) -> bool:
@@ -137,9 +143,13 @@ def validate_matrices(doc: JSONObject, data: JSONObject, bib: Bibliography) -> d
     FOUND_FIELDS and those of its array. An order in range has a file, and if
     it is found, its order and date are those of a record of status found in
     the orders file; no other order in range has such a record. An order above
-    the range is a found matrix without a file, which the orders file does not
-    mention: the build rebuilds it from its record. The files themselves, and
-    the rows of a found matrix, are checked when the build reads them.
+    the range is a found matrix or a product without a file, which the orders
+    file does not mention: the build rebuilds it from its record or checks its
+    factors. A product has the fields of PRODUCT_FIELDS, the parameters of
+    PRODUCT_PARAMETERS, the sources PRODUCT_SOURCES first, and an outer factor
+    that is a board entry or a stored matrix not itself a product. The files
+    themselves, the rows of a found matrix and the factors of a product are
+    checked when the build reads them.
     """
     stored: dict[int, JSONObject] = {}
     is_open = set(data["types"]["skew-hadamard"]["open"])
@@ -150,17 +160,24 @@ def validate_matrices(doc: JSONObject, data: JSONObject, bib: Bibliography) -> d
         beyond = beyond_range(data, order)
         if order in stored or not (beyond or order in in_range(data)) or order in is_open:
             raise ValueError(f"skew-matrices: order {order} is repeated, out of range or open")
-        if beyond and (record["origin"] != "found" or "file" in record):
+        if beyond and (record["origin"] not in ("found", "product") or "file" in record):
             raise ValueError(
-                f"skew-matrices: order {order} is above the range and is not a found matrix without a file"
+                f"skew-matrices: order {order} is above the range and is not a found matrix or a product without a file"
             )
+        if record["origin"] == "product" and (
+            not beyond
+            or any(not record.get(field) for field in PRODUCT_FIELDS)
+            or sorted(record["parameters"]) != sorted(PRODUCT_PARAMETERS)
+            or tuple(record["sources"][:3]) != PRODUCT_SOURCES
+        ):
+            raise ValueError(f"skew-matrices: order {order} is not a product above the range with its fields")
         if not beyond and record.get("file") != f"matrices/skew/skew-{order}.txt.xz":
             raise ValueError(f"skew-matrices: unexpected file name for order {order}")
         if record["origin"] not in ORIGINS or not record["sources"] or not record["generated"]:
             raise ValueError(f"skew-matrices: order {order} lacks an origin, a source or how it was generated")
-        if (record["origin"] == "board") != ("entry" in record) or (record["origin"] in ("sagemath", "repository")) != (
-            "software" in record
-        ):
+        # A board record names its entry, and a product may name the entry of its outer factor.
+        entry_ok = record["origin"] == "product" or (record["origin"] == "board") == ("entry" in record)
+        if not entry_ok or (record["origin"] in ("sagemath", "repository")) != ("software" in record):
             raise ValueError(f"skew-matrices: order {order} names an entry or a software key that its origin lacks")
         if not beyond and (record["origin"] == "found") != (order in dates):
             raise ValueError(f"skew-matrices: order {order} is found in one of the two baseline files only")
@@ -180,6 +197,12 @@ def validate_matrices(doc: JSONObject, data: JSONObject, bib: Bibliography) -> d
         if missing:
             raise ValueError(f"skew-matrices: sources without a reference: {missing}")
         stored[order] = record
+    for order, record in stored.items():
+        outer = stored.get(record["parameters"]["from_order"]) if record["origin"] == "product" else None
+        if record["origin"] == "product" and "entry" not in record and (not outer or outer["origin"] == "product"):
+            raise ValueError(
+                f"skew-matrices: the outer factor of order {order} is not a stored matrix of another origin"
+            )
     if set(dates) - set(stored):
         raise ValueError(f"skew-matrices: no stored matrix for the found orders {sorted(set(dates) - set(stored))}")
     return stored

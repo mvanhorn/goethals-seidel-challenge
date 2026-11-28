@@ -118,15 +118,16 @@ def test_stored_skew_matrices_match_their_records():
     assert listed == sorted(set(listed))
     r = orders["range"]
     assert not set(listed) & set(orders["types"]["skew-hadamard"]["open"])
-    # A found matrix of an order above the range has no file: the build rebuilds it from its record.
+    # A found matrix or a product of an order above the range has no file: the build rebuilds it from its
+    # record, or checks its factors.
     above = [x for x in records if x["order"] > r["max"]]
-    assert all(x["origin"] == "found" and "file" not in x and len(x["sha256"]) == 64 for x in above)
+    assert all(x["origin"] in ("found", "product") and "file" not in x and len(x["sha256"]) == 64 for x in above)
     records = [x for x in records if x["order"] <= r["max"]]
     listed = [x["order"] for x in records]
     assert all(r["min"] <= order and order % r["step"] == 0 for order in listed)
     for x in [*records, *above]:
         assert x["sources"] and set(x["sources"]) <= set(bib.entries), x["order"]
-        assert x["origin"] in ("sagemath", "repository", "board", "found") and x["generated"], x["order"]
+        assert x["origin"] in ("sagemath", "repository", "board", "found", "product") and x["generated"], x["order"]
         assert x.get("software", "cati2024database") in bib.entries, x["order"]
         bib.keys_in(x.get("note", ""))
     for x in records:

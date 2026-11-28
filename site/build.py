@@ -2,6 +2,7 @@
 """Build a deterministic, accessible static board from validated entries."""
 
 import argparse
+import hashlib
 import html
 import json
 import math
@@ -496,8 +497,9 @@ NEW_RESULT_BEFORE_EMPTY: set[tuple[str, int]] = set()
 # maintainer's decision. A stored matrix of origin found
 # (baselines/skew-matrices.json) is an existence result too: it is not a board
 # entry, so no contribution carries it, and its record states the search of the
-# literature. matrix_results lists those, with one shared line for the orders
-# above the range of the grid.
+# literature. So is a stored matrix of origin product, built from a found or
+# board matrix by a construction of the literature. matrix_results lists those,
+# one line for each order.
 NEW_EXISTENCE = {
     "skew-pool-join-89": ("skew", "2026-11-22"),
     "propus-pool-join-65": ("propus", "2026-11-24"),
@@ -567,7 +569,7 @@ def existence_results(stats: JSONObject, r: Results) -> list[JSONObject]:
 
 
 def matrix_results() -> list[JSONObject]:
-    """The stored skew-Hadamard matrices found for this board: one line each, linked to the page that describes it."""
+    """The stored skew-Hadamard matrices found or built for this board: one line each, linked to its page."""
     return [
         {
             "kind": "matrix",
@@ -579,7 +581,7 @@ def matrix_results() -> list[JSONObject]:
             "href": orders.order_href(order // 4, skew.NAME),
         }
         for order, record in sorted(STORED.items())
-        if record["origin"] == "found"
+        if record["origin"] in ("found", "product")
     ]
 
 
@@ -1307,6 +1309,48 @@ def write_above_matrix(out: Path, record: JSONObject, quick: bool = False) -> No
         (out / skew.rows_file_name(order)).write_text("".join(line + "\n" for line in record["rows"]))
 
 
+def product_outer(record: JSONObject, r: Results) -> str:
+    """The outer factor H of a stored product as matrix text: the array of its entry, or a stored matrix.
+
+    The array of a board entry is the Goethals–Seidel array of its rows in display order, which puts a skew
+    block first, as for the orders the board holds. Raises ValueError unless the entry has the order of the
+    outer factor; the exact check of H is made by skew.product_factors.
+    """
+    order = record["parameters"]["from_order"]
+    if "entry" not in record:
+        return skew.stored_text(STORED[order])
+    ident = record["entry"]
+    if ident not in r or r[ident]["type"] != "quadruple" or 4 * r[ident]["n"] != order:
+        raise ValueError(f"the outer factor of order {record['order']} is not a board quadruple of order {order}")
+    rows, _ = display_rows(r[ident])
+    return skew.matrix_text(skew.gs_array(rows))
+
+
+def write_product_matrix(out: Path, record: JSONObject, outer: str, quick: bool = False) -> None:
+    """Check a stored product from its factors and write its file, or its three factors.
+
+    The build checks the outer factor H and the amicable pair M, N exactly
+    with skew.product_factors. Up to skew.BUILD_REBUILD_MAX it also rebuilds
+    K = I ⊗ M + T ⊗ N, compares the sha256, in a quick build too, and a full
+    build runs the exact check; above that order K is not rebuilt, and the
+    tests marked slow rebuild it. A matrix whose text is above
+    skew.DOWNLOAD_LIMIT is not written: the site offers H, M and N.
+    """
+    order = record["order"]
+    m, n = skew.product_factors(record, outer)
+    if skew.rebuilt_in_build(order):
+        text = skew.product_text(outer, m, n)
+        if hashlib.sha256(text.encode("ascii")).hexdigest() != record["sha256"]:
+            raise ValueError(f"the product of order {order}, rebuilt from its factors, does not match its sha256")
+        if not quick and skew.check_skew_text(text) != order:
+            raise ValueError(f"the product of order {order} does not have its order")
+    if skew.has_download(order):
+        (out / skew.file_name(order)).write_text(text)
+    else:
+        for name, factor in (("H", outer), ("M", "".join(x + "\n" for x in m)), ("N", "".join(x + "\n" for x in n))):
+            (out / skew.factor_file_name(order, name)).write_text(factor)
+
+
 def write_skew_matrices(
     out: Path, states: orders.OrderStates, r: Results, quick: bool = False, above: bool = True
 ) -> dict[int, str]:
@@ -1332,7 +1376,10 @@ def write_skew_matrices(
             (out / skew.file_name(order)).write_text(skew.stored_text(STORED[order], check=not quick))
     for order, record in STORED.items():
         if above and orders.beyond_range(ORDERS, order):
-            write_above_matrix(out, record, quick)
+            if record["origin"] == "product":
+                write_product_matrix(out, record, product_outer(record, r), quick)
+            else:
+                write_above_matrix(out, record, quick)
     return {order: ident for order, (ident, _) in files.items()}
 
 
@@ -1370,7 +1417,7 @@ def write_order_pages(out: Path, states: orders.OrderStates, chosen: dict[int, s
     """Write the page of every skew-Hadamard order without a board cell for a skew block.
 
     These are the orders 4n of the grid with n even, and the orders above the
-    range of the grid that have a found matrix.
+    range of the grid that have a found matrix or a product.
     """
     folder = out / "orders"
     if folder.exists():
