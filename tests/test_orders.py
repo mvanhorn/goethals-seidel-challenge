@@ -1817,16 +1817,18 @@ def test_order_pages_cover_the_rows_without_a_board_cell(board, data, states, tm
 
     tmp_path = pages
     written = {int(p.stem.removeprefix("skew-")) for p in (tmp_path / "orders").iterdir()}
-    assert written == {4 * n for n in range(2, 301, 2)} | set(BORDERED) | {3352, 5392} and len(written) == 152 + len(
-        BORDERED
-    )
+    above = set(BORDERED) | {3352, 5392} | set(PRODUCTS)
+    assert written == {4 * n for n in range(2, 301, 2)} | above and len(written) == 150 + len(above)
     is_open = set(data["types"]["skew-hadamard"]["open"])
     for order in sorted(written):
         page = (tmp_path / f"orders/skew-{order}.html").read_text()
         assert f"<h1>Skew-Hadamard matrix of order {order}</h1>" in page and "<h2>References</h2>" in page
         offered = order not in is_open and skew.has_download(order)
         assert (f'href="../matrices/skew-{order}.txt" download' in page) == offered, order
-        assert (f'href="../matrices/skew-{order}-rows.txt" download' in page) == (not skew.has_download(order)), order
+        # A product offers its three factors in place of the rows.
+        rows = not skew.has_download(order) and order not in PRODUCTS
+        assert (f'href="../matrices/skew-{order}-rows.txt" download' in page) == rows, order
+        assert (f'href="../matrices/skew-{order}-h.txt" download' in page) == (order in PRODUCTS), order
         assert 'href="../style.css"' in page and "—" not in page
     # The pages of the covered rows are the board cells, which carry the same block.
     module = site_build()
@@ -2056,3 +2058,63 @@ def test_product_is_the_kronecker_identity_and_is_checked():
             skew.product_factors(record | change, outer)
     with pytest.raises(ValueError, match="outer factor is not a skew-Hadamard matrix"):
         skew.product_factors(record, outer.replace("+", "-", 1))
+
+
+# The stored products: the outer order, the board entry of the outer factor if any, and the field.
+PRODUCTS = {
+    15664: (356, "n89-355e2d80dd11b3ac970c", {"p": 43, "modulus": [0, 1]}),
+    23968: (856, None, {"p": 3, "modulus": [1, 2, 0, 1]}),
+}
+
+
+def product_records(data):
+    stored = orders.validate_matrices(orders.load_matrices(), data, Bibliography())
+    found = {order: x for order, x in stored.items() if x["origin"] == "product"}
+    assert sorted(found) == sorted(PRODUCTS)
+    return found
+
+
+def test_products_have_checked_factors_and_pages(board, data, pages):
+    """Each product names its factors, which pass their exact checks, and its page states the construction."""
+    from test_site import visible
+
+    import skew
+
+    for order, x in product_records(data).items():
+        h, entry, field = PRODUCTS[order]
+        q = field["p"] ** (len(field["modulus"]) - 1)
+        assert (x.get("entry"), x["field"], x["parameters"]) == (
+            entry,
+            field,
+            {"from_order": h, "amicable_order": q + 1, "q": q},
+        )
+        assert order == h * (q + 1) and order > 8000 and not skew.has_download(order)
+        outer = site_build().product_outer(x, board[1])
+        m, n = skew.product_factors(x, outer)
+        assert len(m) == len(n) == q + 1 and outer.count("\n") == h
+        seen = visible((pages / f"orders/skew-{order}.html").read_text())
+        assert f"The matrix of order {order} = {h} × {q + 1} is K = I ⊗ M + T ⊗ N" in seen
+        assert "the block US − U makes N a Hadamard matrix" in seen and "It does not rebuild K" in seen
+        assert "does not claim priority" in seen and "The result has not been reviewed." in seen
+        page = (pages / f"orders/skew-{order}.html").read_text()
+        for key in ("wallis1970configurations", "williamson1944hadamard", "wallis1971amicable", "cati2024database"):
+            assert f'href="../references.html#ref-{key}"' in page, key
+        for name in "HMN":
+            assert f'href="../{skew.factor_file_name(order, name)}"' in page
+    with pytest.raises(ValueError, match="not a board quadruple"):
+        site_build().product_outer(product_records(data)[15664] | {"entry": "n91-missing"}, board[1])
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("order", sorted(PRODUCTS))
+def test_product_is_rebuilt_and_checked_exactly(board, data, order):
+    """The build checks the factors only at these orders; this rebuilds K, compares the sha256 and checks it."""
+    import hashlib
+
+    import skew
+
+    x = product_records(data)[order]
+    outer = site_build().product_outer(x, board[1])
+    text = skew.product_text(outer, *skew.product_factors(x, outer))
+    assert hashlib.sha256(text.encode()).hexdigest() == x["sha256"]
+    assert skew.check_skew_text(text) == order
