@@ -57,7 +57,7 @@ ARRAY_FIELDS = {"williamson8": ("block_signs",), "bordered": ("group",), "border
 # What a stored matrix of origin product records besides the fields of every stored matrix, the keys
 # of its parameters, and its first three sources: the source of the construction, the source its list
 # of orders credits for those orders, and the source of the name amicable Hadamard matrices.
-PRODUCT_FIELDS = ("date", "contributors", "field")
+PRODUCT_FIELDS = ("date", "contributors", "field", "checked")
 PRODUCT_PARAMETERS = ("from_order", "amicable_order", "q")
 PRODUCT_SOURCES = ("wallis1970configurations", "williamson1944hadamard", "wallis1971amicable")
 

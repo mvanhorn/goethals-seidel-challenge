@@ -1291,7 +1291,8 @@ def product_details(record: JSONObject, bib: Bibliography, prefix: str) -> str:
         f"(h − 1)I ⊗ mI = {order}I.</p>"
         f"<p>The repository holds the parameters of this record and the sha256 of the matrix file, not the file, "
         f"which is {megabytes} MB of text. The build checks the three factors exactly: HH{t} = {h}I and "
-        f"H + H{t} = 2I, MM{t} = NN{t} = {q + 1}I, M + M{t} = 2I, N = N{t} and MN{t} = NM{t}. {rebuilt}</p>"
+        f"H + H{t} = 2I, MM{t} = NN{t} = {q + 1}I, M + M{t} = 2I, N = N{t} and MN{t} = NM{t}. {rebuilt} "
+        f"{esc(record['checked'])}</p>"
     )
 
 
