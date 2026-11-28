@@ -237,5 +237,11 @@
       "path": "evidence/census-replays/williamson-n67.json",
       "sha256": "c656d3335954cca577e7b8537dc91efb25e4c986f27b768a9228866bfc07fbf1"
     }
+  ],
+  "units": [
+    {
+      "path": "evidence/census-units/best-n73/units.json",
+      "sha256": "229c6452577e5c1d104d7cb3d35a573a01ab75fabde939aba7581b70465a5060"
+    }
   ]
 }
