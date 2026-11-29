@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "n": 75,
+  "group": {
+    "kind": "cyclic",
+    "invariant_factors": [
+      75
+    ]
+  },
+  "submitted_by": "vprusso",
+  "submitted_at": "2026-11-29",
+  "discovered_by": [
+    "This board's pinned two-divisor compression census kkss-compress2-v1, run to completion at n=75"
+  ],
+  "sources": [
+    {
+      "title": "This board's pinned two-divisor compression census kkss-compress2-v1 (pc2_inst.c, pc2_join.c), run to completion at n=75 with compression by 5 and by 3",
+      "url": "https://github.com/vxvware/goethals-seidel-challenge/tree/2683b60702feafee047bb27649db73c797a7e1f0/research/starter/compress2"
+    }
+  ],
+  "equivalence": "equiv-v1",
+  "id": "kkss-n75",
+  "type": "census",
+  "stratum": "kkss",
+  "representatives": [
+    "n75-9cc8d928693874adbbcf"
+  ],
+  "claimed_count": 1,
+  "claim_kind": "lower-bound",
+  "notes": "No published exhaustive search at this order was found in a literature check on 2026-11-29. The full two-divisor compression census run on this board (575,236 instances of length 15 after compression by 5 and the multiplier reduction, in 1,810 signature groups, every one lifted through the compression by 3 in 29 units; 2 quadruples) finds 1 equiv-v1 class of G-matrices, the one already on the board (n75-9cc8d928693874adbbcf, from Spence's family with q = 149); the count is exact on the board only through the registered replay of the pinned engine."
+}
