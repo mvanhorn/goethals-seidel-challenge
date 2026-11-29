@@ -258,6 +258,25 @@
       "stratum": "kkss"
     },
     {
+      "id": "best-73-census",
+      "title": "Best-matrix census at n=73, empty",
+      "relation": "participant-result",
+      "publication_status": "unpublished",
+      "contributors": [
+        {
+          "name": "vxvware",
+          "github": "vxvware"
+        }
+      ],
+      "summary": "The board's census at n=73 ran all 512 classes into which it splits the candidate pairs and found no best matrices: there are no circulant best matrices of order 73. Every class finished with no system dropped at the nullity cap, recovered all 40 solutions planted in it, and covered the number of pairs that an independent counting program predicts for it; 42 classes were run again on a second host and 3 on a laptop, with identical counters. Best matrices have order r² + r + 1, and the best matrix conjecture states that they exist in every such order; it was known to hold for r ≤ 7, the orders up to 57 [@bright2019best], and 73 (r = 8) was open. The census therefore disproves the conjecture. A literature search on 2026-11-29 found no claim at 73 in either direction. The same program returned the board's classes at every such order from 3 to 57. This is a single run of one program. The board counts the result as exact on the basis of this recorded run of a fixed version of the program.",
+      "entry_ids": [
+        "best-n73"
+      ],
+      "seed_artifacts": [],
+      "featured": true,
+      "stratum": "best"
+    },
+    {
       "id": "best-73-campaign",
       "title": "Best-matrix search at n=73 (unconfirmed)",
       "relation": "participant-result",
@@ -268,7 +287,7 @@
           "github": "vxvware"
         }
       ],
-      "summary": "Unconfirmed: one GPU search at n=73 in September 2026 found no best matrices. The board does not treat this as established and the cell stays open. An audit found a rounding bug that had dropped one admissible class (since searched, empty), and the run records of 104,500 of about 11.2 million classes are missing. An independent census with a different program is running. If the result holds, 73 would be a counterexample to the best matrix conjecture; order 73 was left open in [@bright2019best].",
+      "summary": "Unconfirmed: one GPU search at n=73 in September 2026 found no best matrices. The board does not rest any status on this search. An audit found a rounding bug that had dropped one admissible class (since searched, empty), and the run records of 104,500 of about 11.2 million classes are missing. The board's own census at 73, with a different program, has since covered every class and found none; order 73 was left open in [@bright2019best].",
       "entry_ids": [
         "best-n73-campaign"
       ],
