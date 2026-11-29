@@ -406,7 +406,7 @@ def census_count(c: JSONObject, r: Results) -> str:
 # exists, so the empty cell is arithmetic and not a search result; and good
 # matrices at 75, whose nonexistence a note of 2026-11-16 reports (see the
 # contribution good-75-empty).
-# G-matrices at 63 and 69 were checked on 2026-11-23.
+# G-matrices at 63 and 69 were checked on 2026-11-23, and at 75 on 2026-11-29.
 LITERATURE_SEARCH_DATE = "2026-11-21"
 NEW_RESULTS = (
     ("williamson", 67),
@@ -423,6 +423,7 @@ NEW_RESULTS = (
     ("kkss", 61),
     ("kkss", 63),
     ("kkss", 69),
+    ("kkss", 75),
 )
 # The grid marks these cells as new alongside the cells a participant supplied
 # rows for. The shift-class counts at 3 to 13 are not listed: no literature
@@ -479,6 +480,7 @@ NEW_RESULT_BEFORE = {
     ("G-matrices", 59): "none known",
     ("G-matrices", 61): "open",
     ("G-matrices", 63): "exists, not classified",
+    ("G-matrices", 75): "exists, not classified",
     ("Williamson", 67): "open",
     ("G-matrices", 57): "not settled",
     ("G-matrices", 69): "not settled",
