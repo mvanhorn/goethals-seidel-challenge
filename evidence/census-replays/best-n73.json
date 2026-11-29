@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "entry_id": "best-n73",
+  "entry_sha256": "1ec1e896a0b17e53b0b4cdf3495433354a1a6826046a2dcae410a031290b035c",
+  "engine_id": "best-census-hkt-v2",
+  "engine_sha256": {
+    "research/starter/best/best_hkt2.c": "c92201bcc3577c2743d8f9a79bb89f5980145d2b8fb1266867a216a2e7d6d141"
+  },
+  "mode": "full",
+  "status": "passed",
+  "host": "K11, bos-game, versalife",
+  "threads": 35,
+  "date": "2026-11-29",
+  "wall_seconds": 972239.0,
+  "command": "gcc -O3 -march=native -fopenmp -DWIDE best_hkt2.c -lm -o best_hkt2_wide; BEST_QB=9 BEST_CLASS=<class> BEST_DFILE=out/n73/dlist.bin ./best_hkt2_wide 73 <threads> out/n73/c<class>.tmp for each of the 512 classes (dlist.bin sha256 68c7128b0dedddf8d702406993e30bb760dd21535b939779c456fb650d7f0230; K11 354 classes on 16 threads, bos-game 113 on 16, versalife 45 on 3; 2026-11-18 11:16 to 2026-11-29 17:20 EST; 42 classes run on two hosts and 3 on a laptop with identical counters, all stored as replays in the units manifest)",
+  "rows": [],
+  "units": {
+    "path": "evidence/census-units/best-n73/units.json",
+    "sha256": "229c6452577e5c1d104d7cb3d35a573a01ab75fabde939aba7581b70465a5060"
+  }
+}

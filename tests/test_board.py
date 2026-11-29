@@ -173,7 +173,9 @@ def test_participant_credit_does_not_change_evidence_status(board):
     assert cells[33, "kkss"]["origins"] == ["independent-reproduction", "published-import"]
     assert cells[33, "kkss"]["artifact_status"] == "verified-on-board"
     best73 = cells[73, "best"]
-    assert best73["status"] == "unresolved" and best73["tier"] is None
+    assert best73["status"] == "empty" and best73["tier"] == "reproduced"
+    assert best73["empty_basis"] == ["reproduced"] and best73["censuses"] == ["best-n73"]
+    assert r["best-n73"]["replay"]["units"]["classes"] == 512
     assert best73["origins"] == ["participant-result"]
     assert best73["contributions"][0]["contributors"][0]["name"] == "vxvware"
     assert cells[73, "skew-sds"]["origins"] == ["participant-result", "published-import"]
