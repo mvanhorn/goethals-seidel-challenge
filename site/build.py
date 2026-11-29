@@ -407,7 +407,8 @@ def census_count(c: JSONObject, r: Results) -> str:
 # exists, so the empty cell is arithmetic and not a search result; and good
 # matrices at 75, whose nonexistence a note of 2026-11-16 reports (see the
 # contribution good-75-empty).
-# G-matrices at 63 and 69 were checked on 2026-11-23, and at 75 on 2026-11-29.
+# G-matrices at 63 and 69 were checked on 2026-11-23, and at 75 on 2026-11-29;
+# best matrices at 73 were checked on 2026-11-29.
 LITERATURE_SEARCH_DATE = "2026-11-21"
 NEW_RESULTS = (
     ("williamson", 67),
@@ -425,12 +426,13 @@ NEW_RESULTS = (
     ("kkss", 63),
     ("kkss", 69),
     ("kkss", 75),
+    ("best", 73),
 )
 # The grid marks these cells as new alongside the cells a participant supplied
 # rows for. The shift-class counts at 3 to 13 are not listed: no literature
 # check has established that they were unknown.
 NEW_CELLS = set(NEW_RESULTS)
-NEW_RESULT_NAMES = {"williamson": "Williamson ", "good": "Good ", "kkss": "G-"}
+NEW_RESULT_NAMES = {"williamson": "Williamson ", "good": "Good ", "kkss": "G-", "best": "Best "}
 # The Type column of the New results table, by the kind of a matrix result or the track of a family result.
 NEW_RESULT_TYPES = {
     "skew": "Skew-Hadamard",
@@ -440,9 +442,10 @@ NEW_RESULT_TYPES = {
     "williamson": "Williamson",
     "good": "Good",
     "kkss": "G-matrices",
+    "best": "Best",
 }
 # The order of the types in the New results table, which sorting by Type restores.
-TYPE_ORDER = ["Skew-Hadamard", "Symmetric Hadamard", "Propus", "Good", "G-matrices", "Williamson"]
+TYPE_ORDER = ["Skew-Hadamard", "Symmetric Hadamard", "Propus", "Good", "G-matrices", "Best", "Williamson"]
 # The Before column of the New results table: what the literature had, by (type, order) as the row shows
 # them. Each value is taken from the page the row links to, which states it with its citations: for a
 # skew-Hadamard order, the least order 2ᵗm with the same odd part m that the tables quoted on that page
@@ -485,6 +488,7 @@ NEW_RESULT_BEFORE = {
     ("Williamson", 67): "open",
     ("G-matrices", 57): "not settled",
     ("G-matrices", 69): "not settled",
+    ("Best", 73): "open, conjectured to exist",
 }
 # Rows whose page states no short account of what the literature had before: their Before cell is empty.
 NEW_RESULT_BEFORE_EMPTY: set[tuple[str, int]] = set()

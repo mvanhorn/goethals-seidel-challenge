@@ -355,6 +355,7 @@ def test_new_results_are_worded_from_the_board(board):
     assert "G-matrices of order 53: none." not in texts
     assert "G-matrices of order 57: none." in texts
     assert "G-matrices of order 61: exactly 2 classes." in texts
+    assert "Best matrices of order 73: none." in texts
     # The board has not replayed the good-67 census; its row keeps the qualifier, which its cell page states.
     by_cell = {(x["n"], x["stratum"]): x for x in summary(*board)["cells"]}
     assert "reproduced" not in by_cell[67, "good"]["empty_basis"]
