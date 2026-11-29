@@ -30,6 +30,10 @@
       "sha256": "9b4281a2c3c6a5ae9393eb18db377f4a30ab371511602080f909dee8f0c0d9b4"
     },
     {
+      "path": "evidence/census-replays/kkss-n75.json",
+      "sha256": "9de5e1069c9b979e63f6c91b670f325b6292e9d355fb71913cc263afbc38d8a4"
+    },
+    {
       "path": "evidence/census-replays/vxvware-good-n45.json",
       "sha256": "e8cf801c635da4a9257d32049c33d891811d234310082c33d993ccd9d4936279"
     },

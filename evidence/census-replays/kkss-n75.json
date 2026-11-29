@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "entry_id": "kkss-n75",
+  "entry_sha256": "8e48fdd76ab530df02ac426c9096fef3d57cd148819bfaea7ec6428f65c6ecc2",
+  "engine_id": "kkss-compress2-v1",
+  "engine_sha256": {
+    "research/starter/compress2/pc2_inst.c": "49cc507bafb593fc1619b84ddd29b19074d5d43f71751dcefc302cdc7d9ff100",
+    "research/starter/compress2/pc2_join.c": "a9724fd456c2042016a55831cb26c1839f1c7ebf14cdd301b4891ba0d4f2c828"
+  },
+  "mode": "full",
+  "status": "passed",
+  "host": "uf",
+  "threads": 3,
+  "date": "2026-11-29",
+  "wall_seconds": 64770.0,
+  "command": "PC_PAIR_MB=512 PC_CACHE_MB=256 PC_ORBIT_MB=128 PC_MEM_MB=256 LINES=20000 bash research/starter/compress2/run_census2.sh kkss 75 5 3 3 (575236 instances in 1810 signature groups, 29 join units, 180460 CPU seconds; sorted instance lines md5 851417e1d2ca4fb9e9e17e1f7de52699; two runs, 2026-11-28 06:58 to 12:58 and 12:59 to 2026-11-29 00:58, units l11 to l13 resumed from their progress files)",
+  "rows": [
+    "+--+-----+++--+-----+--+++-+-++-++--++--++--+--+-+---++-+++++-++---+++++-++ ++---+++--+-+--++-++----+-+-+++-----++--+++++---+-+-++++--+--++-+-++---+++- ---+-+-++++++++++-+--+++-+--+-++++---++---++++-+--+-+++--+-++++++++++-+-+-- ++-+---+-+----+-+--++-+-++-++--++++++--++++++--++-++-+-++--+-+----+-+---+-+",
+    "+--+-----+++--+-----+--+++-+-++-++--++--++--+--+-+---++-+++++-++---+++++-++ +-+++---++-+-++--+--++++-+-+---+++++--++-----+++-+-+----++-++--+-+--+++---+ ---+-+-++++++++++-+--+++-+--+-++++---++---++++-+--+-+++--+-++++++++++-+-+-- ++-+---+-+----+-+--++-+-++-++--++++++--++++++--++-++-+-++--+-+----+-+---+-+"
+  ],
+  "compression": [
+    5,
+    3
+  ]
+}
