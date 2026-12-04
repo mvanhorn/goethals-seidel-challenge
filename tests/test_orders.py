@@ -145,7 +145,8 @@ def test_states_follow_the_data_file(data, states):
             assert since <= {o for o, s in states.items() if s[name]["state"] == "known"}
         if name == "skew-hadamard":
             assert {s[name]["state"] for s in states.values()} == {"board", "verified", "open"}
-            assert since <= {o for o, s in states.items() if s[name]["state"] == "verified"}
+            # A reported order the board later fills with an entry shows as "board".
+            assert since <= {o for o, s in states.items() if s[name]["state"] in ("verified", "board")}
     # Orders the board does not hold. Use even n, where no quadruple has a skew block, so
     # that a new board entry cannot turn one into "board".
     assert states[536]["skew-hadamard"]["state"] == "verified"
@@ -1663,6 +1664,8 @@ def test_matrix_block_states_the_construction_and_links_the_file(data, states, b
     assert "doubling of the board's matrix of order 476" in blocks[952][0]
     assert "No source read" not in blocks[712][0]
     for order in (820, 996, 1148):
+        if states[order]["skew-hadamard"]["state"] == "board":
+            continue
         assert "The source is a software repository, not peer reviewed." in blocks[order][0]
         assert "kishan2026skew" in blocks[order][1]
     assert "passagemath2026combinat" in blocks[8][1] and "passagemath2026combinat" not in blocks[820][1]

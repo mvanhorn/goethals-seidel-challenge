@@ -106,7 +106,7 @@
           "status": "reported",
           "date": "2026-11-06",
           "sources": ["kishan2026skew"],
-          "note": "Matrices in [@kishan2026skew], a software repository that is not peer reviewed. Each was checked exactly on 2026-11-22; none is held on this board."
+          "note": "Matrices in [@kishan2026skew], a software repository that is not peer reviewed. Each was checked exactly on 2026-11-22."
         },
         {
           "orders": [808],
