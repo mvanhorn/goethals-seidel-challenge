@@ -417,7 +417,8 @@ def census_count(c: JSONObject, r: Results) -> str:
 # matrices at 75, whose nonexistence a note of 2026-11-16 reports (see the
 # contribution good-75-empty).
 # G-matrices at 63 and 69 were checked on 2026-11-23, and at 75 on 2026-11-29;
-# best matrices at 73 were checked on 2026-11-29.
+# best matrices at 73 were checked on 2026-11-29, and G-matrices at 73 on
+# 2026-12-06.
 LITERATURE_SEARCH_DATE = "2026-11-21"
 NEW_RESULTS = (
     ("williamson", 67),
@@ -434,6 +435,7 @@ NEW_RESULTS = (
     ("kkss", 61),
     ("kkss", 63),
     ("kkss", 69),
+    ("kkss", 73),
     ("kkss", 75),
     ("best", 73),
 )
@@ -497,6 +499,7 @@ NEW_RESULT_BEFORE = {
     ("Williamson", 67): "open",
     ("G-matrices", 57): "not settled",
     ("G-matrices", 69): "not settled",
+    ("G-matrices", 73): "open",
     ("Best", 73): "open, conjectured to exist",
 }
 # Rows whose page states no short account of what the literature had before: their Before cell is empty.
