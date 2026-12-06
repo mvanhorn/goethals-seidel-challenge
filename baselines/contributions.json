@@ -140,6 +140,25 @@
       "stratum": "kkss"
     },
     {
+      "id": "kkss-73-empty",
+      "title": "G-matrix census at n=73, empty",
+      "relation": "participant-result",
+      "publication_status": "unpublished",
+      "contributors": [
+        {
+          "name": "vxvware",
+          "github": "vxvware"
+        }
+      ],
+      "summary": "The board's census at n=73 ran both decompositions 4n - 2 = 17^2 + 1^2 = 13^2 + 11^2 of the row sums of the two symmetric blocks, in 128 pieces on six hosts, and found no G-matrices. The (kkss) parameter sets at 73 are (73; 36,36,36,28; 63) and (73; 36,36,31,30; 60), and existence at this order was open: 2v - 1 = 145 is not a prime power, so Spence's family [@spence1977skew] does not reach it, [@djokovic2018goethals] classify the odd orders below 50, and the table of [@djokovic2009supplementary] stops at 63. The program lists the two symmetric blocks and solves for the two skew blocks, and it returned the board's classes at nine orders from 41 to 61, including the empty census at 57. The board counts the result as exact on the basis of this recorded run of a fixed version of the program.",
+      "entry_ids": [
+        "kkss-n73"
+      ],
+      "seed_artifacts": [],
+      "featured": true,
+      "stratum": "kkss"
+    },
+    {
       "id": "good-53-55-61",
       "title": "Good matrices at n=53, 55, and 61",
       "relation": "participant-result",
