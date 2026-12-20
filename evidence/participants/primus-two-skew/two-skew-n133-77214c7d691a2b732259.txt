@@ -1,0 +1,9 @@
+# One cyclic Goethals-Seidel quadruple of length 133 (Hadamard order 532) in which rows A, B are skew
+# (a_0 = +1 and a_j = -a_{n-j} for j != 0). Every row is constant on the orbits of a multiplier subgroup of order 9 in the units of Z_133.
+# Found by a Primus search restricted to rows constant on multiplier orbits; the search code is not in the repository.
+# The same quadruple is published, with checkers, in the Zenodo record https://doi.org/10.5281/zenodo.25436071.
+# checks made outside the search: the periodic autocorrelations sum to zero at every nonzero shift (exact integers),
+# and the rows named above are skew.
+#   row sums: 1 1 1 23 (squares sum to 532 = 4n)
+# one row A,B,C,D:
+++--++++--------+++++-+-+++-+-++---+--+--++---+--+-+--+---+----++-+-+--++++-+++-++-+-++-+++--++-++-+++--+-+---+-+-----++++++++----++- +----+-+-+++---+---++--+---++++--+-++++++-++++-+-+----++--+-++++-++--+----+-++--++++-+-+----+------+-++----+++-++--+++-+++---+-+-++++ +--+-+----+-++-+--+-+-+----+-+++-++--+--++----+-+--++-+--++++----++--+-++-++--+-++-+-++-+++---++-+-+-+-+---++++---+-++--+++-++-+-++++ -++-+++-+-----+-+++++++-+++----++-----+--+---+++--++-+++++---++-+-+++-++++--+-+++-+++-++++++-++++++-++--+++---++-+++--+---+++++-+--+-
