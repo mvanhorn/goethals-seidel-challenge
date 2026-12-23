@@ -17,7 +17,7 @@
   "sources": [
     {
       "title": "Orbit-constant meet-in-the-middle search record for n = 217 (kggg, |H| = 15, gens [8, 9]), 2026-12-05",
-      "url": "https://github.com/mvanhorn/goethals-seidel-challenge/tree/mvanhorn-8-cells-2026-12/evidence/participants/mvanhorn-gs-mitm",
+      "url": "https://github.com/vxvware/goethals-seidel-challenge",
       "artifact": {
         "path": "evidence/participants/mvanhorn-gs-mitm/skew-217.txt",
         "sha256": "5762496bd820b4986a13b028419eb4e2c462af873f9fb4542eef819d76dcb4c9"

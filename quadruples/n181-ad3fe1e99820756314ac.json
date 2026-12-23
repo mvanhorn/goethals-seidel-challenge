@@ -17,7 +17,7 @@
   "sources": [
     {
       "title": "Orbit-constant meet-in-the-middle search record for n = 181 (kggg, |H| = 9, gens [39]), 2026-12-05",
-      "url": "https://github.com/mvanhorn/goethals-seidel-challenge/tree/mvanhorn-8-cells-2026-12/evidence/participants/mvanhorn-gs-mitm",
+      "url": "https://github.com/vxvware/goethals-seidel-challenge",
       "artifact": {
         "path": "evidence/participants/mvanhorn-gs-mitm/skew-181.txt",
         "sha256": "a550e16e5a5be95ab90937359841a665b08dd1fb7bbb794e2a17eba30a8e5ad8"

@@ -17,7 +17,7 @@
   "sources": [
     {
       "title": "Orbit-constant meet-in-the-middle search record for n = 133 (kggg, |H| = 9, gens [4]), 2026-12-05",
-      "url": "https://github.com/mvanhorn/goethals-seidel-challenge/tree/mvanhorn-8-cells-2026-12/evidence/participants/mvanhorn-gs-mitm",
+      "url": "https://github.com/vxvware/goethals-seidel-challenge",
       "artifact": {
         "path": "evidence/participants/mvanhorn-gs-mitm/skew-133.txt",
         "sha256": "99c09f42f92bf3db858b4a16c2ef964f410f8948ff542e14c3bc5f5185d5aac3"

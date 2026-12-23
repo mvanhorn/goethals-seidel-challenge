@@ -17,7 +17,7 @@
   "sources": [
     {
       "title": "Orbit-constant meet-in-the-middle search record for n = 241 (kggg, |H| = 15, gens [15, 24]), 2026-12-05",
-      "url": "https://github.com/mvanhorn/goethals-seidel-challenge/tree/mvanhorn-8-cells-2026-12/evidence/participants/mvanhorn-gs-mitm",
+      "url": "https://github.com/vxvware/goethals-seidel-challenge",
       "artifact": {
         "path": "evidence/participants/mvanhorn-gs-mitm/skew-241.txt",
         "sha256": "d930d95b79c1bb99313d427915e475e48b86124a4c20fb8afd9effc8f948bb93"
